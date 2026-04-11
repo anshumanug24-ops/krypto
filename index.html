@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krypto — Blockchain & Cryptocurrency Platform</title>
+    <meta name="description" content="Track real-time cryptocurrency prices, analyze market trends, and explore the blockchain ecosystem with Krypto.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo">
+                <span class="logo-icon">◆</span>
+                <span class="logo-text">Krypto</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#prices">Live Prices</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#stats">Stats</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="btn btn-outline" id="theme-toggle">
+                    <span class="theme-icon">☀</span>
+                </button>
+                <a href="#prices" class="btn btn-primary">Get Started</a>
+            </div>
+            <button class="mobile-menu-btn" id="mobile-menu-btn">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="pulse-dot"></span>
+                    Live Market Data
+                </div>
+                <h1 class="hero-title">
+                    The Future of
+                    <span class="gradient-text">Crypto</span>
+                    is Here
+                </h1>
+                <p class="hero-subtitle">
+                    Track real-time prices, analyze market trends, and explore the blockchain ecosystem — all in one beautifully designed platform.
+                </p>
+                <div class="hero-actions">
+                    <a href="#prices" class="btn btn-primary btn-lg">
+                        <span>Explore Markets</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                    <a href="#features" class="btn btn-ghost btn-lg">Learn More</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <span class="hero-stat-value" id="total-market-cap">$--</span>
+                        <span class="hero-stat-label">Market Cap</span>
+                    </div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-value" id="total-volume">$--</span>
+                        <span class="hero-stat-label">24h Volume</span>
+                    </div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-value" id="btc-dominance">--%</span>
+                        <span class="hero-stat-label">BTC Dominance</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="floating-card card-btc">
+                    <div class="floating-card-icon">₿</div>
+                    <div class="floating-card-info">
+                        <span class="floating-card-name">Bitcoin</span>
+                        <span class="floating-card-price" id="hero-btc-price">$--</span>
+                    </div>
+                </div>
+                <div class="floating-card card-eth">
+                    <div class="floating-card-icon">Ξ</div>
+                    <div class="floating-card-info">
+                        <span class="floating-card-name">Ethereum</span>
+                        <span class="floating-card-price" id="hero-eth-price">$--</span>
+                    </div>
+                </div>
+                <div class="floating-card card-sol">
+                    <div class="floating-card-icon">◎</div>
+                    <div class="floating-card-info">
+                        <span class="floating-card-name">Solana</span>
+                        <span class="floating-card-price" id="hero-sol-price">$--</span>
+                    </div>
+                </div>
+                <div class="hero-chart-container">
+                    <canvas id="hero-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Prices Section -->
+    <section class="prices-section" id="prices">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Live Market</span>
+                <h2 class="section-title">Cryptocurrency <span class="gradient-text">Prices</span></h2>
+                <p class="section-subtitle">Real-time data from global markets, updated every 60 seconds</p>
+            </div>
+            <div class="search-bar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input type="text" id="search-input" placeholder="Search cryptocurrencies..." autocomplete="off">
+            </div>
+            <div class="table-container">
+                <table class="crypto-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Price</th>
+                            <th>24h %</th>
+                            <th>7d %</th>
+                            <th>Market Cap</th>
+                            <th>Volume (24h)</th>
+                            <th>Last 7 Days</th>
+                        </tr>
+                    </thead>
+                    <tbody id="crypto-table-body">
+                        <tr><td colspan="8" class="loading-cell"><div class="loader"></div> Loading market data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Why Krypto</span>
+                <h2 class="section-title">Powerful <span class="gradient-text">Features</span></h2>
+                <p class="section-subtitle">Everything you need to navigate the crypto markets</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card" data-animate>
+                    <div class="feature-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <h3>Real-Time Tracking</h3>
+                    <p>Monitor cryptocurrency prices as they change with live data feeds from global exchanges.</p>
+                </div>
+                <div class="feature-card" data-animate>
+                    <div class="feature-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                    </div>
+                    <h3>Portfolio Dashboard</h3>
+                    <p>Track your holdings with an intuitive dashboard showing profit/loss, allocation, and performance.</p>
+                </div>
+                <div class="feature-card" data-animate>
+                    <div class="feature-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <h3>Secure & Private</h3>
+                    <p>Your data stays private. No accounts required, no tracking — just pure market information.</p>
+                </div>
+                <div class="feature-card" data-animate>
+                    <div class="feature-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+                    </div>
+                    <h3>Global Coverage</h3>
+                    <p>Data aggregated from 500+ exchanges worldwide ensuring accurate and comprehensive coverage.</p>
+                </div>
+                <div class="feature-card" data-animate>
+                    <div class="feature-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                    </div>
+                    <h3>Advanced Charts</h3>
+                    <p>Interactive candlestick charts with technical indicators for in-depth market analysis.</p>
+                </div>
+                <div class="feature-card" data-animate>
+                    <div class="feature-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                    </div>
+                    <h3>Market Insights</h3>
+                    <p>Stay informed with curated market analysis, trends, and blockchain ecosystem updates.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section" id="stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number" data-count="250">0</span><span class="stat-suffix">+</span>
+                    <span class="stat-label">Cryptocurrencies</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" data-count="500">0</span><span class="stat-suffix">+</span>
+                    <span class="stat-label">Exchanges Tracked</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" data-count="24">0</span><span class="stat-suffix">/7</span>
+                    <span class="stat-label">Live Updates</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" data-count="100">0</span><span class="stat-suffix">%</span>
+                    <span class="stat-label">Free & Open</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about-section" id="about">
+        <div class="container">
+            <div class="about-content">
+                <div class="section-header" style="text-align: left;">
+                    <span class="section-tag">About Krypto</span>
+                    <h2 class="section-title">Built for the <span class="gradient-text">Decentralized</span> Future</h2>
+                    <p class="section-subtitle" style="max-width: 100%;">
+                        Krypto is a modern cryptocurrency tracking platform built with React.js, integrating real-time data from CoinGecko API. Our mission is to make crypto market data accessible, beautiful, and actionable for everyone.
+                    </p>
+                    <div class="about-tech-stack">
+                        <span class="tech-badge">React.js</span>
+                        <span class="tech-badge">Web3.js</span>
+                        <span class="tech-badge">Chart.js</span>
+                        <span class="tech-badge">CoinGecko API</span>
+                        <span class="tech-badge">CSS3</span>
+                        <span class="tech-badge">REST APIs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <a href="#" class="logo">
+                        <span class="logo-icon">◆</span>
+                        <span class="logo-text">Krypto</span>
+                    </a>
+                    <p class="footer-desc">Your gateway to the crypto ecosystem. Track, analyze, and stay informed.</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-col">
+                        <h4>Platform</h4>
+                        <a href="#prices">Live Prices</a>
+                        <a href="#features">Features</a>
+                        <a href="#stats">Statistics</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Developer</h4>
+                        <a href="https://github.com/anshumanug24-ops" target="_blank">GitHub</a>
+                        <a href="https://www.linkedin.com/in/anshuman-upadhyay-a336193a1/" target="_blank">LinkedIn</a>
+                        <a href="mailto:anshuman_ug_24@ee.nits.ac.in">Contact</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2025 Krypto. Built by Anshuman Upadhyay • NIT Silchar</p>
+                <p class="footer-disclaimer">Data provided by CoinGecko API. Not financial advice.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
