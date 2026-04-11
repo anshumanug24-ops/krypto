@@ -128,8 +128,10 @@ function renderTable(coins) {
         const changeClass7d = change7d >= 0 ? 'price-up' : 'price-down';
         const sparkId = `spark-${coin.symbol}`;
 
+        const coinUrl = `https://www.coingecko.com/en/coins/${coin.id || coin.name.toLowerCase()}`;
+
         return `
-            <tr>
+            <tr onclick="window.open('${coinUrl}', '_blank')">
                 <td>${coin.market_cap_rank}</td>
                 <td>
                     <div class="coin-info">
@@ -347,6 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchGlobalData();
     fetchCoins();
     drawHeroChart();
+    initAuth();
 
     // Refresh data every 60s
     setInterval(() => {
@@ -364,3 +367,222 @@ window.addEventListener('resize', () => {
         }
     });
 });
+
+/* ============================================
+   AUTH SYSTEM — Login / Signup
+   ============================================ */
+
+function initAuth() {
+    const overlay = document.getElementById('auth-overlay');
+    const modal = document.getElementById('auth-modal');
+    const closeBtn = document.getElementById('auth-close');
+    const loginBtn = document.getElementById('login-btn');
+    const signupBtn = document.getElementById('signup-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const tabLogin = document.getElementById('tab-login');
+    const tabSignup = document.getElementById('tab-signup');
+    const loginForm = document.getElementById('login-form');
+    const signupForm = document.getElementById('signup-form');
+    const switchToSignup = document.getElementById('switch-to-signup');
+    const switchToLogin = document.getElementById('switch-to-login');
+    const userProfile = document.getElementById('user-profile');
+    const userAvatar = document.getElementById('user-avatar');
+    const userName = document.getElementById('user-name');
+    const signupPassword = document.getElementById('signup-password');
+    const strengthFill = document.getElementById('strength-fill');
+    const strengthLabel = document.getElementById('strength-label');
+
+    // Check for existing session
+    const currentUser = JSON.parse(localStorage.getItem('krypto_user'));
+    if (currentUser) {
+        showLoggedInState(currentUser);
+    }
+
+    // ---- Modal Open/Close ----
+    function openModal(tab = 'login') {
+        overlay.classList.add('active');
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        switchTab(tab);
+    }
+
+    function closeModal() {
+        overlay.classList.remove('active');
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+        loginForm.reset();
+        signupForm.reset();
+        resetPasswordStrength();
+    }
+
+    loginBtn.addEventListener('click', () => openModal('login'));
+    signupBtn.addEventListener('click', () => openModal('signup'));
+    closeBtn.addEventListener('click', closeModal);
+    overlay.addEventListener('click', closeModal);
+
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            closeModal();
+        }
+    });
+
+    // ---- Tab Switching ----
+    function switchTab(tab) {
+        if (tab === 'login') {
+            tabLogin.classList.add('active');
+            tabSignup.classList.remove('active');
+            loginForm.style.display = 'block';
+            signupForm.style.display = 'none';
+        } else {
+            tabSignup.classList.add('active');
+            tabLogin.classList.remove('active');
+            signupForm.style.display = 'block';
+            loginForm.style.display = 'none';
+        }
+    }
+
+    tabLogin.addEventListener('click', () => switchTab('login'));
+    tabSignup.addEventListener('click', () => switchTab('signup'));
+    switchToSignup.addEventListener('click', (e) => { e.preventDefault(); switchTab('signup'); });
+    switchToLogin.addEventListener('click', (e) => { e.preventDefault(); switchTab('login'); });
+
+    // ---- Password Strength ----
+    function checkPasswordStrength(password) {
+        let score = 0;
+        if (password.length >= 6) score++;
+        if (password.length >= 10) score++;
+        if (/[A-Z]/.test(password)) score++;
+        if (/[0-9]/.test(password)) score++;
+        if (/[^A-Za-z0-9]/.test(password)) score++;
+
+        if (score <= 1) return 'weak';
+        if (score <= 2) return 'fair';
+        if (score <= 3) return 'good';
+        return 'strong';
+    }
+
+    function resetPasswordStrength() {
+        strengthFill.className = 'strength-fill';
+        strengthLabel.className = 'strength-label';
+        strengthLabel.textContent = '';
+    }
+
+    signupPassword.addEventListener('input', () => {
+        const val = signupPassword.value;
+        if (!val) {
+            resetPasswordStrength();
+            return;
+        }
+        const strength = checkPasswordStrength(val);
+        strengthFill.className = 'strength-fill ' + strength;
+        strengthLabel.className = 'strength-label ' + strength;
+        strengthLabel.textContent = strength;
+    });
+
+    // ---- Password Visibility Toggle ----
+    document.querySelectorAll('.password-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+            } else {
+                input.type = 'password';
+                btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+            }
+        });
+    });
+
+    // ---- Toast ----
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('auth-toast');
+        toast.textContent = message;
+        toast.className = 'auth-toast ' + type + ' show';
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    // ---- Signup ----
+    signupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('signup-name').value.trim();
+        const email = document.getElementById('signup-email').value.trim();
+        const password = document.getElementById('signup-password').value;
+        const confirm = document.getElementById('signup-confirm').value;
+
+        if (password !== confirm) {
+            showToast('Passwords do not match!', 'error');
+            return;
+        }
+
+        if (password.length < 6) {
+            showToast('Password must be at least 6 characters', 'error');
+            return;
+        }
+
+        // Store user in localStorage
+        const users = JSON.parse(localStorage.getItem('krypto_users') || '[]');
+        const existing = users.find(u => u.email === email);
+        if (existing) {
+            showToast('An account with this email already exists', 'error');
+            return;
+        }
+
+        const newUser = { name, email, password: btoa(password), createdAt: new Date().toISOString() };
+        users.push(newUser);
+        localStorage.setItem('krypto_users', JSON.stringify(users));
+
+        // Auto login
+        const session = { name, email };
+        localStorage.setItem('krypto_user', JSON.stringify(session));
+        showLoggedInState(session);
+        closeModal();
+        showToast('Welcome to Krypto, ' + name + '! 🚀');
+    });
+
+    // ---- Login ----
+    loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+
+        const users = JSON.parse(localStorage.getItem('krypto_users') || '[]');
+        const user = users.find(u => u.email === email && atob(u.password) === password);
+
+        if (!user) {
+            showToast('Invalid email or password', 'error');
+            return;
+        }
+
+        const session = { name: user.name, email: user.email };
+        localStorage.setItem('krypto_user', JSON.stringify(session));
+        showLoggedInState(session);
+        closeModal();
+        showToast('Welcome back, ' + user.name + '! 👋');
+    });
+
+    // ---- Logout ----
+    logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('krypto_user');
+        showLoggedOutState();
+        showToast('You have been logged out');
+    });
+
+    // ---- UI State ----
+    function showLoggedInState(user) {
+        loginBtn.style.display = 'none';
+        signupBtn.style.display = 'none';
+        userProfile.style.display = 'flex';
+        userAvatar.textContent = user.name.charAt(0).toUpperCase();
+        userName.textContent = user.name.split(' ')[0];
+    }
+
+    function showLoggedOutState() {
+        loginBtn.style.display = '';
+        signupBtn.style.display = '';
+        userProfile.style.display = 'none';
+    }
+}
